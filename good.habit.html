@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOOD HABIT</title>
+    <style>  
+  
+body {
+  background-color: #070000;
+  color: aliceblue;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+
+input {
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  margin-right: 10px;
+}
+
+button {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+li {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+    </style>
+
+</head>
+
+
+<body>
+    <h1> GOOD HABIT </h1>
+   <p>
+    Parabéns, <br> Você acabou de dá o primeiro passo importante para mudar de vida!
+   </p> 
+<h3 id="progress"></h3>
+
+   <input type="text" id="habitInput" placeholder="Digite um hábito">
+<button id="addBtn">Adicionar</button>
+
+<ul id="habitList"></ul>
+
+
+<script>
+
+    let habits = [];
+    const input = document.getElementById("habitInput");
+const button = document.getElementById("addBtn");
+const list = document.getElementById("habitList");
+// ao clicar no bottão ele pega o texto digitado e cria um item a lista logo mostra na tela
+
+button.addEventListener("click", () => { 
+  const habitText = input.value;
+
+  if (habitText === "") return;
+
+  const habit = {
+    name: habitText,
+    done: false
+  };
+
+  habits.push(habit);
+
+  saveHabits();
+  renderHabits();
+
+  input.value = "";
+});
+
+// 👉 Isso risca o hábito
+
+list.addEventListener("click", (e) => {
+  if (e.target.classList.contains("doneBtn")) {
+    const span = e.target.parentElement.querySelector("span");
+    span.style.textDecoration = "line-through";
+  }
+
+  if (e.target.classList.contains("deleteBtn")) {
+    e.target.parentElement.remove();
+  }
+});
+
+function renderHabits() {
+  list.innerHTML = "";
+
+  habits.forEach((habit, index) => {
+    const li = document.createElement("li");
+
+    li.innerHTML = `
+      <span style="${habit.done ? 'text-decoration: line-through' : ''}">
+        ${habit.name}
+      </span>
+      <button onclick="toggleHabit(${index})">✔</button>
+      <button onclick="deleteHabit(${index})">X</button>
+    `;
+
+    list.appendChild(li);
+  });
+}
+function toggleHabit(index) {
+  habits[index].done = !habits[index].done;
+  saveHabits();
+  renderHabits();
+}
+function deleteHabit(index) {
+  habits.splice(index, 1);
+  saveHabits();
+  renderHabits();
+}
+
+function saveHabits() {
+  localStorage.setItem("habits", JSON.stringify(habits));
+}
+function loadHabits() {
+  const data = localStorage.getItem("habits");
+
+  if (data) {
+    habits = JSON.parse(data);
+    renderHabits();
+  }
+}
+
+loadHabits();
+function updateProgress() {
+  const done = habits.filter(h => h.done).length;
+  const total = habits.length;
+
+  document.getElementById("progress").textContent =
+    `Progresso: ${done}/${total}`;
+}
+updateProgress();
+
+//*🎯 4. Resultado agora Seu sistema tem:adicionar hábito ✅ Mrcar como feito ✅ deletar ✅ salvar no navegador ✅ mostrar progresso ✅
+
+
+</script>
+
+</body>
+</html>
